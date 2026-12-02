@@ -91,15 +91,40 @@ The image `ghcr.io/proilyxa/ryzen-admin` is published by GitHub Actions: `latest
 `vX.Y.Z` for releases, `main` for the current main branch. It already contains
 `ryzenadj` and `stress-ng`.
 
+Save this as `docker-compose.yml` in an empty directory (for example
+`/opt/ryzen-admin`):
+
+```yaml
+services:
+  ryzen-admin:
+    # Prebuilt image from GitHub Packages. Update: `docker compose pull && docker compose up -d`.
+    # A locally built image: RYZEN_ADMIN_IMAGE=ryzen-admin:local (in the environment or .env).
+    image: ${RYZEN_ADMIN_IMAGE:-ghcr.io/proilyxa/ryzen-admin:latest}
+    platform: linux/amd64
+    container_name: ryzen-admin
+    restart: unless-stopped
+    # ryzenadj reaches the CPU's SMU through /dev/mem (or the ryzen_smu module), and fan
+    # control writes to /sys/class/hwmon: both need full access to host devices.
+    privileged: true
+    ports:
+      - "3007:3007"            # no password: never expose this port to the internet
+    environment:
+      ADDR: ":3007"
+      DATA_DIR: "/data"        # state.json: presets, settings, selected mode
+      # RYZENADJ_FAKE: "1"     # demo mode without hardware
+    volumes:
+      - ./data:/data
+```
+
+Then start it from that directory:
+
 ```bash
-mkdir -p /opt/ryzen-admin && cd /opt/ryzen-admin
-curl -fLO https://raw.githubusercontent.com/proilyxa/ryzen-admin/main/docker-compose.yml
 docker compose up -d
 ```
 
-[docker-compose.yml](docker-compose.yml) runs the container `privileged` (ryzenadj writes
-to the SMU through `/dev/mem`, fan control writes to `/sys/class/hwmon`), publishes port
-3007 and keeps `state.json` in `./data` next to the compose file.
+The container runs `privileged` (ryzenadj writes to the SMU through `/dev/mem`, fan
+control writes to `/sys/class/hwmon`), publishes port 3007 and keeps `state.json` in
+`./data` next to the compose file.
 
 | Task | Command |
 |---|---|

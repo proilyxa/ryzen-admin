@@ -508,13 +508,37 @@ ryzenadj получает доступ к SMU (параметр ядра `iomem=
 Образ `ghcr.io/proilyxa/ryzen-admin` собирает GitHub Actions: `latest` и `vX.Y.Z` —
 релизы, `main` — текущая ветка `main`. `ryzenadj` и `stress-ng` уже внутри.
 
+Сохраните это как `docker-compose.yml` в пустой папке (например, `/opt/ryzen-admin`):
+
+```yaml
+services:
+  ryzen-admin:
+    # Prebuilt image from GitHub Packages. Update: `docker compose pull && docker compose up -d`.
+    # A locally built image: RYZEN_ADMIN_IMAGE=ryzen-admin:local (in the environment or .env).
+    image: ${RYZEN_ADMIN_IMAGE:-ghcr.io/proilyxa/ryzen-admin:latest}
+    platform: linux/amd64
+    container_name: ryzen-admin
+    restart: unless-stopped
+    # ryzenadj reaches the CPU's SMU through /dev/mem (or the ryzen_smu module), and fan
+    # control writes to /sys/class/hwmon: both need full access to host devices.
+    privileged: true
+    ports:
+      - "3007:3007"            # no password: never expose this port to the internet
+    environment:
+      ADDR: ":3007"
+      DATA_DIR: "/data"        # state.json: presets, settings, selected mode
+      # RYZENADJ_FAKE: "1"     # demo mode without hardware
+    volumes:
+      - ./data:/data
+```
+
+И запустите из этой папки:
+
 ```bash
-mkdir -p /opt/ryzen-admin && cd /opt/ryzen-admin
-curl -fLO https://raw.githubusercontent.com/proilyxa/ryzen-admin/main/docker-compose.yml
 docker compose up -d
 ```
 
-[docker-compose.yml](docker-compose.yml) запускает контейнер с `privileged: true`
+Контейнер запускается с `privileged: true`
 (ryzenadj пишет в SMU через `/dev/mem`, управление вентилятором — в `/sys/class/hwmon`),
 публикует порт 3007 и хранит `state.json` в `./data` рядом с compose-файлом.
 
