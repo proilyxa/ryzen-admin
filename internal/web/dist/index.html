@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Ryzen Admin — фронт не собран</title>
+</head>
+<body style="font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem">
+<h1 style="font-size: 1.25rem">Фронт не собран</h1>
+<p>Это заглушка: в бинарь вшит только этот файл. Соберите фронт и перезапустите сервис:</p>
+<pre style="padding: .75rem; border: 1px solid #8884; border-radius: 6px; overflow-x: auto">npm --prefix web ci
+npm --prefix web run build
+go run .</pre>
+<p>The web UI is not built: run <code>npm --prefix web run build</code>, then rebuild the binary.</p>
+<p>API работает: <a href="/api/status">/api/status</a>, <a href="/healthz">/healthz</a>.</p>
+</body>
+</html>

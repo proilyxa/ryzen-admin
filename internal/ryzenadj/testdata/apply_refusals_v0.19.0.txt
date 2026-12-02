@@ -1,0 +1,7 @@
+Successfully set stapm_limit to 15000
+set_fast_limit is not supported on this family
+set_slow_limit is not supported on this SMU
+set_apu_skin_temp_limit is rejected by SMU
+Failed to setmax_gfxclk_freq 
+Successfully set tctl_temp to 90
+set_power_saving is not supported on this family

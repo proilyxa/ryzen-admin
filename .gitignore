@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+node_modules/
+__pycache__/
+.DS_Store
+/bin/
+/dist/
+.autopilot/serve.*
+/internal/web/dist/app/
+/web/node_modules/
+# Service state (demo, or docker compose from a clone: the ./data volume)
+state.json
+state.json.*
+/data/

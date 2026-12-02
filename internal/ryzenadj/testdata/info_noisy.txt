@@ -1,0 +1,19 @@
+Warning: ryzenadj is running in compatibility mode
+CPU Family: Phoenix
+SMU BIOS Interface Version: 24
+Version: v0.17.0
+PM Table Version: 4c0006
+some garbage line without pipes
+|        Name         |   Value   |     Parameter      |
+|---------------------|-----------|--------------------|
+| STAPM LIMIT         |    25.000 | stapm-limit        |
+| STAPM VALUE         |       nan |                    |
+| PPT LIMIT FAST      |       nan | fast-limit         |
+| PPT VALUE FAST      |    11.250 |                    |
+| PPT LIMIT SLOW      |  garbage  | slow-limit         |
+| BOGUS ROW
+| MYSTERY METRIC      |    42.000 | mystery-option     |
+| THM LIMIT CORE      |    90.000 | tctl-temp          |
+| THM VALUE CORE      |   -nan    |                    |
+| | | |
+|||

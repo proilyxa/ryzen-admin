@@ -1,0 +1,27 @@
+CPU Family: Hawk Point
+SMU BIOS Interface Version: 25
+Version: v0.19.0
+PM Table Version: 4c0009
+|        Name         |   Value   |     Parameter      |
+|---------------------|-----------|--------------------|
+| STAPM LIMIT         |    35.000 | stapm-limit        |
+| STAPM VALUE         |     7.412 |                    |
+| PPT LIMIT FAST      |    45.000 | fast-limit         |
+| PPT VALUE FAST      |     9.118 |                    |
+| PPT LIMIT SLOW      |    35.000 | slow-limit         |
+| PPT VALUE SLOW      |     7.530 |                    |
+| StapmTimeConst      |   200.000 | stapm-time         |
+| SlowPPTTimeConst    |     5.000 | slow-time          |
+| PPT LIMIT APU       |    54.000 | apu-slow-limit     |
+| TDC LIMIT VDD       |    80.000 | vrm-current        |
+| TDC VALUE VDD       |     6.000 |                    |
+| TDC LIMIT SOC       |    15.000 | vrmsoc-current     |
+| EDC LIMIT VDD       |   120.000 | vrmmax-current     |
+| EDC LIMIT SOC       |    20.000 | vrmsocmax-current  |
+| THM LIMIT CORE      |    95.000 | tctl-temp          |
+| THM VALUE CORE      |    52.375 |                    |
+| STT LIMIT APU       |    50.000 | apu-skin-temp      |
+| STT VALUE APU       |    41.000 |                    |
+| STT LIMIT dGPU      |       nan | dgpu-skin-temp     |
+| CCLK Boost SETPOINT |    95.000 | power-saving /     |
+| CCLK BUSY VALUE     |    12.400 | max-performance    |

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Ryzen Admin</title>
+    <!-- Set theme and language before first paint, otherwise a dark page flashes light. -->
+    <script>
+      (function () {
+        var root = document.documentElement
+        try {
+          var m = localStorage.getItem('ryzen-admin.theme')
+          var dark = m === 'dark' || (m !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+          root.classList.toggle('dark', dark)
+          if (localStorage.getItem('ryzen-admin.lang') === 'en') root.lang = 'en'
+        } catch (e) {
+          root.classList.toggle('dark', matchMedia('(prefers-color-scheme: dark)').matches)
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

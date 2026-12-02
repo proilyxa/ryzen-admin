@@ -1,0 +1,104 @@
+name: Build and push Docker image
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+# Forgejo registry address (host[:port], e.g. git.example.com) comes from the repository
+# variable REGISTRY (Settings → Actions → Variables). Image: ${REGISTRY}/<owner>/<repo>,
+# lowercased. A token with package write access goes in the REGISTRY_TOKEN secret.
+env:
+  REGISTRY: ${{ vars.REGISTRY }}
+
+jobs:
+  build:
+    runs-on: docker
+    container:
+      image: code.forgejo.org/oci/node:20-bookworm
+    steps:
+      - name: Checkout
+        uses: https://code.forgejo.org/actions/checkout@v4
+
+      - name: Install Docker CLI
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends docker.io ca-certificates
+          docker --version
+
+      - name: Compute image tags
+        id: meta
+        run: |
+          set -euo pipefail
+          if [ -z "${REGISTRY}" ]; then
+            echo "Set the repository variable REGISTRY (registry address, e.g. git.example.com)" >&2
+            exit 1
+          fi
+          REPO_LC=$(echo "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')
+          BASE="${REGISTRY}/${REPO_LC}"
+          SHORT_SHA=${GITHUB_SHA:0:7}
+          TAGS="-t ${BASE}:${SHORT_SHA}"
+          case "${GITHUB_REF}" in
+            refs/heads/main)
+              TAGS="${TAGS} -t ${BASE}:latest"
+              ;;
+            refs/tags/v*)
+              VER="${GITHUB_REF_NAME}"
+              TAGS="${TAGS} -t ${BASE}:${VER} -t ${BASE}:latest"
+              ;;
+          esac
+          # Push only this run's tags (without -t), so old SHA tags piled up in the
+          # runner's cache are not pushed.
+          PUSH_TAGS="${BASE}:${SHORT_SHA}"
+          case "${GITHUB_REF}" in
+            refs/heads/main)
+              PUSH_TAGS="${PUSH_TAGS} ${BASE}:latest"
+              ;;
+            refs/tags/v*)
+              PUSH_TAGS="${PUSH_TAGS} ${BASE}:${GITHUB_REF_NAME} ${BASE}:latest"
+              ;;
+          esac
+          echo "tags=${TAGS}" >> "${GITHUB_OUTPUT}"
+          echo "push_tags=${PUSH_TAGS}" >> "${GITHUB_OUTPUT}"
+          echo "base=${BASE}" >> "${GITHUB_OUTPUT}"
+          echo "Computed: ${TAGS}"
+
+      # Tests run inside docker build (RUN go test ./... in the Dockerfile): a failing
+      # test fails the image build, so no separate test job is needed.
+      - name: Login to Forgejo Container Registry
+        run: echo "${{ secrets.REGISTRY_TOKEN }}" | docker login "${REGISTRY}" -u "${GITHUB_ACTOR}" --password-stdin
+
+      - name: Build image (runs go test inside)
+        run: docker build ${{ steps.meta.outputs.tags }} .
+
+      - name: Push image
+        run: |
+          set -euo pipefail
+          for tag in ${{ steps.meta.outputs.push_tags }}; do
+            docker push "${tag}"
+          done
+
+      - name: Logout
+        if: always()
+        run: docker logout "${REGISTRY}" || true
+
+      # Native linux binary and the built ryzenadj for a systemd install on Proxmox
+      # without Docker (see deploy.md). Downloadable from the run page.
+      - name: Extract native binaries
+        run: |
+          set -euo pipefail
+          docker build --target artifacts -t ryzen-admin-artifacts .
+          cid=$(docker create ryzen-admin-artifacts)
+          docker cp "${cid}:/dist" ./dist
+          docker rm "${cid}"
+          ls -la ./dist
+
+      # The Forgejo artifact backend does NOT support the v4 protocol
+      # (GHESNotSupportedError): use upload-artifact@v3 only.
+      - name: Upload native binaries
+        uses: https://code.forgejo.org/actions/upload-artifact@v3
+        with:
+          name: ryzen-admin-linux-amd64
+          path: dist/
+          if-no-files-found: error
