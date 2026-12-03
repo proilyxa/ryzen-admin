@@ -6,7 +6,7 @@ the repository root. In each block set `TARGET` (directory on the host) and `HOS
 locally in Docker; nothing is compiled on the host.
 
 If you do not need to build yourself, use the prebuilt binaries from GitHub Releases
-(see "Native install" in [README.md](README.md)).
+(see [Native (systemd)](../README.md#native-systemd) in the README).
 
 ## Native install (systemd, no Docker, recommended)
 
